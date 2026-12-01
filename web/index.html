@@ -38,6 +38,12 @@
   header h1 { font-size: 1.5rem; margin: 6px 0 2px; }
   .tema { flex: none; width: 44px; height: 44px; padding: 0; font-size: 1.25rem; background: var(--card); color: var(--tx); border: 1px solid var(--line); border-radius: 50%; }
   header p { margin: 0; color: var(--tx2); font-size: .9rem; }
+  .idioma { display: inline-flex; margin: 10px 0 0; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+  .idioma button { background: var(--card); color: var(--tx); padding: 8px 14px; border-radius: 0; font-size: .9rem; font-weight: 600; }
+  .idioma button + button { border-left: 1px solid var(--line); }
+  .idioma button[aria-pressed="true"] { background: var(--marca); color: #fff; }
+  :root[data-theme="dark"] .idioma button[aria-pressed="true"] { color: #10210f; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .idioma button[aria-pressed="true"] { color: #10210f; } }
   .tiempos { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0 0; }
   .tiempos div { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; }
   .tiempos dt { font-size: .72rem; color: var(--tx2); }
@@ -88,23 +94,27 @@
 <main>
   <header>
     <div class="fila">
-      <h1>🥔 ¿Riego esta tarde?</h1>
+      <h1>🥔 <span data-t="titulo_app">¿Riego esta tarde?</span></h1>
       <button id="tema" class="boton tema" type="button" aria-label="Cambiar a modo oscuro" title="Cambiar a modo oscuro">🌙</button>
     </div>
-    <p>Alerta de heladas para papa · chacras de 3,500 a 4,000 m · pronóstico a 3 km</p>
+    <p data-t="subtitulo">Alerta de heladas para papa · chacras de 3,500 a 4,000 m · pronóstico a 3 km</p>
+    <div class="idioma" role="group" data-t-aria="idioma_aria" aria-label="Idioma">
+      <button type="button" data-idioma="es" aria-pressed="true" lang="es">Español</button>
+      <button type="button" data-idioma="qu" aria-pressed="false" lang="qu">Quechua</button>
+    </div>
     <dl class="tiempos">
-      <div><dt>Datos procesados</dt><dd id="procesado">—</dd></div>
-      <div><dt>Última actualización en este celular</dt><dd id="sincronizado">—</dd></div>
+      <div><dt data-t="procesado">Datos procesados</dt><dd id="procesado">—</dd></div>
+      <div><dt data-t="sincronizado">Última actualización en este celular</dt><dd id="sincronizado">—</dd></div>
     </dl>
   </header>
 
   <div id="estado" class="estado" role="status">
     <span id="estado-txt">Cargando pronóstico…</span>
-    <button id="actualizar" class="boton boton-sec" type="button">↻ Actualizar</button>
+    <button id="actualizar" class="boton boton-sec" type="button">↻ <span data-t="actualizar">Actualizar</span></button>
   </div>
   <button id="instalar" class="boton boton-sec oculto" type="button" style="width:100%">📲 Instalar en el celular (funciona sin internet)</button>
 
-  <nav class="pueblos" id="pueblos" aria-label="Pueblo cercano a tu chacra"></nav>
+  <nav class="pueblos" id="pueblos" data-t-aria="pueblos_aria" aria-label="Pueblo cercano a tu chacra"></nav>
 
   <div id="contenido" class="oculto">
     <article id="decision" class="decision">
@@ -112,44 +122,45 @@
       <p class="titulo" id="titulo"></p>
       <p class="consejo" id="consejo"></p>
       <div class="cifras">
-        <div class="cifra"><small>Mínima en tus chacras (nuestro modelo, 3 km)</small><strong id="tmin"></strong></div>
-        <div class="cifra"><small>Lo que dice el pronóstico global (27 km)</small><strong id="tgfs"></strong></div>
+        <div class="cifra"><small data-t="cifra_modelo">Mínima en tus chacras (nuestro modelo, 3 km)</small><strong id="tmin"></strong></div>
+        <div class="cifra"><small data-t="cifra_gfs">Lo que dice el pronóstico global (27 km)</small><strong id="tgfs"></strong></div>
       </div>
       <p class="nota" id="nota"></p>
-      <a id="compartir" class="boton compartir" href="#" target="_blank" rel="noopener">Compartir por WhatsApp</a>
+      <a id="compartir" class="boton compartir" href="#" target="_blank" rel="noopener" data-t="compartir">Compartir por WhatsApp</a>
     </article>
 
     <section class="tarjeta">
-      <h2 id="titulo-curva">Temperatura en tus chacras durante la noche</h2>
+      <h2 id="titulo-curva" data-t="curva_titulo_base">Temperatura en tus chacras durante la noche</h2>
       <svg id="curva" viewBox="0 0 320 170" width="100%" role="img" aria-label="Curva de temperatura de la noche"></svg>
-      <div class="leyenda"><span><i style="background:var(--marca)"></i>Nuestro modelo</span><span><i style="background:var(--tx2)"></i>Pronóstico global</span><span><i style="background:var(--azul)"></i>0 °C</span></div>
+      <div class="leyenda"><span><i style="background:var(--marca)"></i><span data-t="leyenda_modelo">Nuestro modelo</span></span><span><i style="background:var(--tx2)"></i><span data-t="leyenda_gfs">Pronóstico global</span></span><span><i style="background:var(--azul)"></i>0 °C</span></div>
     </section>
 
     <section class="tarjeta">
-      <h2>Las próximas noches</h2>
+      <h2 data-t="semana_titulo">Las próximas noches</h2>
       <ul class="semana" id="semana"></ul>
-      <p class="nota">Las noches más lejanas son menos seguras: el pronóstico global se equivoca más con los días.</p>
+      <p class="nota" data-t="semana_nota">Las noches más lejanas son menos seguras: el pronóstico global se equivoca más con los días.</p>
     </section>
 
     <section class="tarjeta">
-      <h2 id="titulo-mapa">Mínima de la noche en la Cordillera Blanca</h2>
+      <h2 id="titulo-mapa" data-t="mapa_titulo_base">Mínima de la noche en la Cordillera Blanca</h2>
       <canvas id="mapa" width="35" height="70" aria-label="Mapa de temperatura mínima"></canvas>
       <div class="barra"></div>
       <div class="escala"><span>−8 °C</span><span>0</span><span>15 °C</span></div>
-      <p class="nota">Cuadros marcados = tus chacras. Triángulos = pueblos.</p>
+      <p class="nota" data-t="mapa_nota">Cuadros marcados = tus chacras. Triángulos = pueblos.</p>
     </section>
   </div>
 
   <div id="vacio" class="vacio oculto">
-    <p><b>No hay pronóstico guardado todavía.</b></p>
-    <p>Conéctate a internet un momento y toca <b>↻ Actualizar</b>. Después funciona sin señal.</p>
+    <p><b data-t="vacio_1">No hay pronóstico guardado todavía.</b></p>
+    <p id="vacio-2">Conéctate a internet un momento y toca <b>↻ Actualizar</b>. Después funciona sin señal.</p>
   </div>
 
   <footer>
-    <p>TEAM NEXUS · Hackathon IA PUCP 2026. El pronóstico global (GFS) se baja a 3 km con nuestro modelo de IA, entrenado con simulaciones WRF del proyecto AIRE-ANDINO (PUCP). Es una guía: no reemplaza mirar el cielo al atardecer.</p>
+    <p data-t="pie">TEAM NEXUS · Hackathon IA PUCP 2026. El pronóstico global (GFS) se baja a 3 km con nuestro modelo de IA, entrenado con simulaciones WRF del proyecto AIRE-ANDINO (PUCP). Es una guía: no reemplaza mirar el cielo al atardecer.</p>
     <p id="pie-modelo"></p>
   </footer>
 </main>
+<script src="textos.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

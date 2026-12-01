@@ -1,7 +1,7 @@
 // Service worker de TEAM NEXUS: guarda la app y el último pronóstico para usarlos sin señal.
-// Subir VERSION cuando cambie index.html, app.js o los íconos.
-const VERSION = 'nexus-v3';
-const APP = ['./', './index.html', './app.js', './manifest.webmanifest', './icono.svg', './icono-192.png', './icono-512.png'];
+// Subir VERSION cuando cambie index.html, app.js, textos.js o los íconos.
+const VERSION = 'nexus-v4';
+const APP = ['./', './index.html', './app.js', './textos.js', './manifest.webmanifest', './icono.svg', './icono-192.png', './icono-512.png'];
 const DATOS = 'data/pronostico.json';
 
 self.addEventListener('install', (e) => {

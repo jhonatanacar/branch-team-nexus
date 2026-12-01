@@ -2,37 +2,57 @@
 // Con una conexión basta: el service worker guarda la app y el último pronóstico, y todo funciona sin señal.
 'use strict';
 
-const DIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
-const TEXTO = {
-  riega: { titulo: '🚨 Sí, riega esta tarde', corto: 'Riega' },
-  moderado: { titulo: '⚠️ Riesgo moderado', corto: 'Atento' },
-  no: { titulo: '✅ No hace falta regar', corto: 'Tranquilo' },
-};
 const ICONO = { riega: '🚨', moderado: '⚠️', no: '✅' };
 const $ = (id) => document.getElementById(id);
 
 const guardado = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } };
 let datos = null, origen = '', pueblo = guardado('pueblo') || 'Huaraz', sel = 0;
 
+// --- idioma: español por defecto; el usuario puede elegir quechua (textos en textos.js)
+let idioma = guardado('idioma') === 'qu' ? 'qu' : 'es';
+// t('clave', {var: valor}) → texto en el idioma elegido; si falta en quechua, sale en español
+function t(k, vars) {
+  let s = (TEXTOS[idioma] && TEXTOS[idioma][k] !== undefined) ? TEXTOS[idioma][k] : TEXTOS.es[k];
+  if (vars && typeof s === 'string') s = s.replace(/\{(\w+)\}/g, (m, v) => (vars[v] !== undefined ? vars[v] : m));
+  return s;
+}
+const tituloNivel = (nv) => `${ICONO[nv]} ${t(nv + '_titulo')}`;
+const confianza = (c) => t('confianza', { c: t('conf_' + c) });
+
+// textos fijos del HTML: data-t = contenido, data-t-aria = aria-label
+function traducirPagina() {
+  document.documentElement.lang = idioma === 'qu' ? 'qu' : 'es';
+  document.title = t('titulo_app');
+  document.querySelectorAll('[data-t]').forEach((el) => { el.textContent = t(el.dataset.t); });
+  document.querySelectorAll('[data-t-aria]').forEach((el) => el.setAttribute('aria-label', t(el.dataset.tAria)));
+  const [antes, despues] = t('vacio_2').split('{boton}');
+  const p = $('vacio-2'); p.textContent = antes || '';
+  const b = document.createElement('b'); b.textContent = '↻ ' + t('actualizar'); p.append(b, despues || '');
+  document.querySelectorAll('[data-idioma]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.idioma === idioma)));
+}
+document.querySelectorAll('[data-idioma]').forEach((b) => {
+  b.onclick = () => { idioma = b.dataset.idioma; guardado('idioma', idioma); traducirPagina(); mostrarTema(); pintar(); };
+});
+
 // --- tiempo: todo en hora de Lima (UTC-5), sin depender de la zona horaria del celular
 const ahoraLima = () => Date.now() - 5 * 3600e3;
 const msLima = (s) => { const [d, h] = s.split('T'); const [y, m, dd] = d.split('-').map(Number); return Date.UTC(y, m - 1, dd, Number(h.slice(0, 2))); };
 const diaDe = (s) => { const t = new Date(msLima(s)); return { dow: t.getUTCDay(), d: t.getUTCDate(), m: t.getUTCMonth() + 1 }; };
-const fechaCorta = (s) => { const f = diaDe(s); return `${DIAS[f.dow]} ${f.d}/${f.m}`; };
+const fechaCorta = (s) => { const f = diaDe(s); return `${t('dias')[f.dow]} ${f.d}/${f.m}`; };
 function nombreNoche(n) {
   const hoy = new Date(ahoraLima()); const hoyD = Date.UTC(hoy.getUTCFullYear(), hoy.getUTCMonth(), hoy.getUTCDate());
   const dif = Math.round((msLima(n.fecha + 'T00') - hoyD) / 864e5);
-  if (dif <= 0) return 'Esta noche'; if (dif === 1) return 'Mañana en la noche';
-  return 'Noche del ' + fechaCorta(n.inicio);
+  if (dif <= 0) return t('esta_noche'); if (dif === 1) return t('manana_noche');
+  return t('noche_del', { fecha: fechaCorta(n.inicio) });
 }
 const fmt = (t) => (t > 0 ? '+' : '') + t.toFixed(1).replace('-', '−') + ' °C';
 // instante (ms UTC) → "lunes 30/11 21:48" en hora de Lima
-const fechaHora = (ms) => { const t = new Date(ms - 5 * 3600e3); return `${DIAS[t.getUTCDay()]} ${t.getUTCDate()}/${t.getUTCMonth() + 1} ${String(t.getUTCHours()).padStart(2, '0')}:${String(t.getUTCMinutes()).padStart(2, '0')}`; };
-const hace = (ms) => { const h = (Date.now() - ms) / 3600e3; return h < 1 ? 'hace menos de 1 h' : h < 48 ? `hace ${Math.round(h)} h` : `hace ${Math.round(h / 24)} días`; };
+const fechaHora = (ms) => { const f = new Date(ms - 5 * 3600e3); return `${t('dias')[f.getUTCDay()]} ${f.getUTCDate()}/${f.getUTCMonth() + 1} ${String(f.getUTCHours()).padStart(2, '0')}:${String(f.getUTCMinutes()).padStart(2, '0')}`; };
+const hace = (ms) => { const h = (Date.now() - ms) / 3600e3; return h < 1 ? t('hace_menos') : h < 48 ? t('hace_horas', { n: Math.round(h) }) : t('hace_dias', { n: Math.round(h / 24) }); };
 
 // --- datos: red primero; si no hay señal, lo último guardado
 async function cargar(forzar) {
-  $('estado-txt').textContent = forzar ? 'Buscando pronóstico nuevo…' : 'Cargando pronóstico…';
+  $('estado-txt').textContent = forzar ? t('buscando') : t('cargando');
   try {
     const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 10000);
     const r = await fetch('data/pronostico.json', { cache: 'no-store', signal: ctl.signal });
@@ -54,22 +74,22 @@ function nochesVigentes() {
 }
 
 function pintarEstado(vig) {
-  const e = $('estado'), t = $('estado-txt');
+  const e = $('estado'), txt = $('estado-txt');
   e.classList.remove('viejo');
   // cabecera: cuándo procesó la central y cuándo se actualizó este celular
   const sinc = Number(guardado('sincronizado')) || 0;
   const proc = datos ? Date.parse(datos.generado_utc.replace('Z', ':00Z')) : 0;
   $('procesado').textContent = proc ? `${fechaHora(proc)} (${hace(proc)})` : '—';
   $('sincronizado').textContent = sinc ? `${fechaHora(sinc)} (${hace(sinc)})` : '—';
-  if (!datos) { t.textContent = 'Sin pronóstico guardado.'; e.classList.add('viejo'); return; }
+  if (!datos) { txt.textContent = t('sin_guardado'); e.classList.add('viejo'); return; }
   const horas = (Date.now() - proc) / 3600e3;
   const sinRed = origen === 'guardado' || !navigator.onLine;
-  t.innerHTML = '';
-  const b = document.createElement('b'); b.textContent = sinRed ? 'Sin conexión' : 'Pronóstico al día';
-  t.append(b);
-  if (!vig.length) { t.append(' · Ya venció: conéctate un momento para actualizar.'); e.classList.add('viejo'); }
-  else if (horas > 12) { t.append(' · Tiene más de 12 h: cuando tengas señal, actualiza.'); e.classList.add('viejo'); }
-  else if (sinRed) t.append(' · usando el último guardado.');
+  txt.innerHTML = '';
+  const b = document.createElement('b'); b.textContent = sinRed ? t('sin_conexion') : t('al_dia');
+  txt.append(b);
+  if (!vig.length) { txt.append(' · ' + t('vencido')); e.classList.add('viejo'); }
+  else if (horas > 12) { txt.append(' · ' + t('viejo')); e.classList.add('viejo'); }
+  else if (sinRed) txt.append(' · ' + t('usando_guardado'));
 }
 
 function pintarPueblos() {
@@ -93,26 +113,27 @@ function pintar() {
   const n = vig[sel], p = n.pueblos[pueblo], u = datos.umbrales;
 
   const d = $('decision'); d.className = 'decision ' + p.nivel;
-  $('cuando').textContent = `${nombreNoche(n)} · ${pueblo} · confianza ${n.confianza}`;
-  $('titulo').textContent = TEXTO[p.nivel].titulo;
-  let consejo = `Se espera ${fmt(p.tmin)} hacia las ${p.hora_min} en tus chacras.`;
-  if (p.nivel === 'riega') consejo += ' Riega antes de las 5 p. m.: el suelo húmedo guarda el calor del día y lo suelta de noche.' + (p.tmin <= u.humo ? ' Prepara humo de madrugada (4–6 a. m.).' : '');
-  else if (p.nivel === 'moderado') consejo += ' Si al atardecer el cielo está despejado y no hay viento, riega.';
-  else consejo += ' No se espera helada en tus chacras.';
-  consejo += ` Viento promedio: ${Math.round(p.viento_kmh)} km/h.`;
+  $('cuando').textContent = `${nombreNoche(n)} · ${pueblo} · ${confianza(n.confianza)}`;
+  $('titulo').textContent = tituloNivel(p.nivel);
+  let consejo = t('consejo_base', { t: fmt(p.tmin), h: p.hora_min });
+  if (p.nivel === 'riega') consejo += ' ' + t('consejo_riega') + (p.tmin <= u.humo ? ' ' + t('consejo_humo') : '');
+  else if (p.nivel === 'moderado') consejo += ' ' + t('consejo_moderado');
+  else consejo += ' ' + t('consejo_no');
+  consejo += ' ' + t('viento', { v: Math.round(p.viento_kmh) });
   $('consejo').textContent = consejo;
   $('tmin').textContent = fmt(p.tmin);
   $('tgfs').textContent = fmt(p.tmin_gfs);
   $('nota').textContent = p.nivel_gfs !== p.nivel
-    ? `El pronóstico global solo diría “${TEXTO[p.nivel_gfs].corto.toLowerCase()}”: sus cuadros de 27 km mezclan valles y nevados. Nuestro modelo mira tus chacras a 3 km.`
-    : 'El pronóstico global y nuestro modelo coinciden en la decisión.';
-  const msg = `🥔 Alerta de heladas · chacras de ${pueblo} (3,500–4,000 m)\n${nombreNoche(n)} (${fechaCorta(n.inicio)}): ${TEXTO[p.nivel].titulo.slice(2).trim()}\n${consejo}\nPronóstico a 3 km de TEAM NEXUS`;
+    ? t('nota_difiere', { x: t(p.nivel_gfs + '_corto') })
+    : t('nota_coincide');
+  // el mensaje de WhatsApp sale en el idioma elegido
+  const msg = `🥔 ${t('msg_cabecera', { pueblo })}\n${nombreNoche(n)} (${fechaCorta(n.inicio)}): ${t(p.nivel + '_titulo')}\n${consejo}\n${t('msg_pie')}`;
   $('compartir').href = 'https://wa.me/?text=' + encodeURIComponent(msg);
 
-  $('titulo-curva').textContent = `Temperatura en tus chacras · ${nombreNoche(n).toLowerCase()}`;
+  $('titulo-curva').textContent = t('curva_titulo', { noche: nombreNoche(n).toLowerCase() });
   curva(n, p);
   semana(vig);
-  $('titulo-mapa').textContent = `Mínima de la noche · ${fechaCorta(n.inicio)}`;
+  $('titulo-mapa').textContent = t('mapa_titulo', { fecha: fechaCorta(n.inicio) });
   mapa(n);
   $('pie-modelo').textContent = datos.modelo + '.';
 }
@@ -142,7 +163,7 @@ function semana(vig) {
     const li = document.createElement('li'), b = document.createElement('button');
     b.type = 'button'; b.setAttribute('aria-current', String(i === sel));
     const nom = i === 0 ? nombreNoche(n) : fechaCorta(n.inicio);
-    b.innerHTML = `<span>${ICONO[p.nivel]}</span><span>${nom}</span><span class="t">${fmt(p.tmin)}</span><span class="conf">${n.confianza}</span>`;
+    b.innerHTML = `<span>${ICONO[p.nivel]}</span><span>${nom}</span><span class="t">${fmt(p.tmin)}</span><span class="conf">${t('conf_' + n.confianza)}</span>`;
     b.onclick = () => { sel = i; pintar(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
     li.append(b); ul.append(li);
   });
@@ -177,7 +198,7 @@ const oscuroSistema = window.matchMedia('(prefers-color-scheme: dark)');
 const temaActual = () => document.documentElement.dataset.theme || (oscuroSistema.matches ? 'dark' : 'light');
 function mostrarTema() {
   const oscuro = temaActual() === 'dark';
-  const txt = oscuro ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro';
+  const txt = oscuro ? t('tema_a_claro') : t('tema_a_oscuro');
   $('tema').textContent = oscuro ? '☀️' : '🌙';
   $('tema').setAttribute('aria-label', txt); $('tema').title = txt;
   document.querySelector('meta[name="theme-color"]').content = oscuro ? '#141513' : '#1f5f3a';
@@ -187,6 +208,7 @@ $('tema').onclick = () => {
   document.documentElement.dataset.theme = nuevo; guardado('tema', nuevo); mostrarTema();
 };
 oscuroSistema.addEventListener('change', mostrarTema);
+traducirPagina();
 mostrarTema();
 
 // --- instalación y modo sin señal
