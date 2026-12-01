@@ -4,7 +4,7 @@ name: Pronóstico (central)
 
 # Horario: lo dispara cron-job.org por la API (POST .../actions/workflows/pronostico.yml/dispatches, {"ref":"main"})
 # a las 00:17, 06:17, 12:17 y 18:17 Lima (~5 h después de cada corrida del GFS, cuando Open-Meteo ya la tiene).
-# No usamos "schedule" de GitHub: en este repo nunca se disparó (ver docs/BITACORA.md, 1 dic 2026).
+# No usamos "schedule" de GitHub: en este repo nunca se disparó (probado el 1 dic 2026).
 on:
   workflow_dispatch: {}              # botón "Run workflow" o la API (cron-job.org)
 
