@@ -2,11 +2,14 @@
 data/*
 !data/README.md
 *.npz
+!models/*.npz
 *.csv
 
 # Caché del GFS y salidas del producto
 gfs_cache.npz
 salidas/
+web/data/pronostico.json
+*.tmp
 
 # Python
 __pycache__/
@@ -18,3 +21,30 @@ venv/
 # Claves y entorno
 .env
 kaggle.json
+access_token*
+
+# Documentos de la organización (bases, guía y reto): referencia del equipo, no son código del proyecto
+bases_hackathon_ia_pucp_2026.md
+gu_a_del_participante_hackathon_ia_pucp_2026.md
+hackathon_ia_pucp_2026_el_reto.md
+
+# Sistema operativo y editores
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+
+# Coach local (no va al repo público)
+CLAUDE.md
+.claude/
+
+# Salidas temporales de los envíos a Kaggle
+train/kaggle/_build/
+train/kaggle/_nb/
+
+# Documentos internos del equipo (no van al repo público)
+docs/PARA_KEILA.md
+docs/BITACORA.md
+docs/PREGUNTAS.md
