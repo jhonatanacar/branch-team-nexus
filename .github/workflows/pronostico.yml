@@ -2,14 +2,11 @@
 # Requisitos (una vez): repo público + Settings → Pages → Source: "GitHub Actions". Corre desde la rama main.
 name: Pronóstico (central)
 
+# Horario: lo dispara cron-job.org por la API (POST .../actions/workflows/pronostico.yml/dispatches, {"ref":"main"})
+# a las 00:17, 06:17, 12:17 y 18:17 Lima (~5 h después de cada corrida del GFS, cuando Open-Meteo ya la tiene).
+# No usamos "schedule" de GitHub: en este repo nunca se disparó (ver docs/BITACORA.md, 1 dic 2026).
 on:
-  schedule:
-    # Horas en UTC (Lima = UTC−5). ~5 h después de cada corrida del GFS (00, 06, 12, 18 UTC), cuando Open-Meteo ya la tiene.
-    # El cron de GitHub es "best effort": a veces llega tarde o se salta una hora. Por eso hay un segundo intento
-    # 40 min después; correr dos veces es inofensivo (vuelve a generar y publicar el mismo pronóstico).
-    - cron: "17 5,11,17,23 * * *"   # 00:17, 06:17, 12:17 y 18:17 Lima
-    - cron: "57 5,11,17,23 * * *"   # 00:57, 06:57, 12:57 y 18:57 Lima (respaldo)
-  workflow_dispatch: {}              # botón "Run workflow" (o la API, p. ej. desde cron-job.org) para correrla a mano
+  workflow_dispatch: {}              # botón "Run workflow" o la API (cron-job.org)
 
 permissions:
   contents: read
