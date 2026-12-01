@@ -4,9 +4,12 @@ name: Pronóstico (central)
 
 on:
   schedule:
-    - cron: "15 5,11,17,23 * * *"   # ~5 h después de cada corrida del GFS (00, 06, 12, 18 UTC), cuando Open-Meteo ya la tiene
-    #         = 00:15, 06:15, 12:15 y 18:15 hora de Lima (UTC−5)
-  workflow_dispatch: {}              # botón "Run workflow" para correrla a mano
+    # Horas en UTC (Lima = UTC−5). ~5 h después de cada corrida del GFS (00, 06, 12, 18 UTC), cuando Open-Meteo ya la tiene.
+    # El cron de GitHub es "best effort": a veces llega tarde o se salta una hora. Por eso hay un segundo intento
+    # 40 min después; correr dos veces es inofensivo (vuelve a generar y publicar el mismo pronóstico).
+    - cron: "17 5,11,17,23 * * *"   # 00:17, 06:17, 12:17 y 18:17 Lima
+    - cron: "57 5,11,17,23 * * *"   # 00:57, 06:57, 12:57 y 18:57 Lima (respaldo)
+  workflow_dispatch: {}              # botón "Run workflow" (o la API, p. ej. desde cron-job.org) para correrla a mano
 
 permissions:
   contents: read
