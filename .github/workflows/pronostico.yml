@@ -1,0 +1,48 @@
+# Central de TEAM NEXUS: cada 6 h baja el GFS, corre nuestro modelo y publica la app del usuario en GitHub Pages.
+# Requisitos (una vez): repo público + Settings → Pages → Source: "GitHub Actions". Corre desde la rama main.
+name: Pronóstico (central)
+
+on:
+  schedule:
+    - cron: "15 5,11,17,23 * * *"   # ~5 h después de cada corrida del GFS (00, 06, 12, 18 UTC), cuando Open-Meteo ya la tiene
+  workflow_dispatch: {}              # botón "Run workflow" para correrla a mano
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  generar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Dependencias (PyTorch CPU)
+        run: |
+          pip install torch==2.7.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install numpy==2.2.6 pandas==2.2.3 requests==2.32.3 matplotlib==3.10.3
+      - name: GFS → modelo → pronostico.json
+        run: python central/generar.py      # si falla, no se publica nada y queda en línea el pronóstico anterior
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: web
+
+  publicar:
+    needs: generar
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,17 @@
+{
+  "name": "¿Riego esta tarde? · Alerta de heladas",
+  "short_name": "¿Riego hoy?",
+  "description": "Alerta de heladas para papa en el Callejón de Huaylas, con pronóstico a 3 km. Funciona sin internet.",
+  "lang": "es",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f6f4ee",
+  "theme_color": "#1f5f3a",
+  "icons": [
+    { "src": "icono-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icono-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icono-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "icono.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}
