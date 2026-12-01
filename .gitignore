@@ -43,6 +43,7 @@ CLAUDE.md
 # Salidas temporales de los envíos a Kaggle
 train/kaggle/_build/
 train/kaggle/_nb/
+train/kaggle/_p8/
 
 # Documentos internos del equipo (no van al repo público)
 docs/PARA_KEILA.md
