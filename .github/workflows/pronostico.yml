@@ -5,6 +5,7 @@ name: Pronóstico (central)
 on:
   schedule:
     - cron: "15 5,11,17,23 * * *"   # ~5 h después de cada corrida del GFS (00, 06, 12, 18 UTC), cuando Open-Meteo ya la tiene
+    #         = 00:15, 06:15, 12:15 y 18:15 hora de Lima (UTC−5)
   workflow_dispatch: {}              # botón "Run workflow" para correrla a mano
 
 permissions:
