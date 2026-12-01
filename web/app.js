@@ -163,6 +163,23 @@ function mapa(n) {
   }
 }
 
+// --- tema claro / oscuro: por defecto sigue al celular; el botón lo fija y se recuerda
+const oscuroSistema = window.matchMedia('(prefers-color-scheme: dark)');
+const temaActual = () => document.documentElement.dataset.theme || (oscuroSistema.matches ? 'dark' : 'light');
+function mostrarTema() {
+  const oscuro = temaActual() === 'dark';
+  const txt = oscuro ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro';
+  $('tema').textContent = oscuro ? '☀️' : '🌙';
+  $('tema').setAttribute('aria-label', txt); $('tema').title = txt;
+  document.querySelector('meta[name="theme-color"]').content = oscuro ? '#141513' : '#1f5f3a';
+}
+$('tema').onclick = () => {
+  const nuevo = temaActual() === 'dark' ? 'light' : 'dark';
+  document.documentElement.dataset.theme = nuevo; guardado('tema', nuevo); mostrarTema();
+};
+oscuroSistema.addEventListener('change', mostrarTema);
+mostrarTema();
+
 // --- instalación y modo sin señal
 let pedido = null;
 window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); pedido = e; $('instalar').classList.remove('oculto'); });

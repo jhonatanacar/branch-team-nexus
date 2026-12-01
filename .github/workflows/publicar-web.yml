@@ -1,0 +1,52 @@
+# Publica solo la app web (web/) sin correr el modelo: tarda ~1 min.
+# Se dispara solo al hacer push a main con cambios en web/, o a mano con "Run workflow".
+# Como Pages reemplaza todo el sitio, baja el pronostico.json que ya está publicado y lo vuelve a incluir.
+# La primera vez (sin pronóstico publicado) hay que correr "Pronóstico (central)".
+name: Publicar web (sin modelo)
+
+on:
+  push:
+    branches: [main]
+    paths: ["web/**"]
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages            # el mismo grupo que la central: nunca publican las dos a la vez
+  cancel-in-progress: false
+
+jobs:
+  preparar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - id: pages
+        uses: actions/configure-pages@v5
+      - name: Traer el pronóstico publicado
+        run: |
+          mkdir -p web/data
+          url="${{ steps.pages.outputs.base_url }}/data/pronostico.json"
+          if ! curl -fsSL --retry 3 "$url" -o web/data/pronostico.json; then
+            echo "::error::No se pudo bajar $url. Corre primero el workflow 'Pronóstico (central)'."
+            exit 1          # no publicar: dejaría la app sin pronóstico
+          fi
+          python3 -c "import json; json.load(open('web/data/pronostico.json'))"
+          echo "Pronóstico reutilizado: $(wc -c < web/data/pronostico.json) bytes"
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: web
+
+  publicar:
+    needs: preparar
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4
