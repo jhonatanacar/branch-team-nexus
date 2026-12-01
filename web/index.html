@@ -38,6 +38,10 @@
   header h1 { font-size: 1.5rem; margin: 6px 0 2px; }
   .tema { flex: none; width: 44px; height: 44px; padding: 0; font-size: 1.25rem; background: var(--card); color: var(--tx); border: 1px solid var(--line); border-radius: 50%; }
   header p { margin: 0; color: var(--tx2); font-size: .9rem; }
+  .tiempos { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0 0; }
+  .tiempos div { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; }
+  .tiempos dt { font-size: .72rem; color: var(--tx2); }
+  .tiempos dd { margin: 2px 0 0; font-size: .88rem; font-weight: 600; font-variant-numeric: tabular-nums; }
   .estado { margin: 12px 0; padding: 10px 12px; border-radius: 10px; font-size: .9rem; background: var(--card); border: 1px solid var(--line); display: flex; gap: 8px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
   .estado.viejo { background: var(--ambar-bg); border-color: transparent; }
   .estado b { font-weight: 600; }
@@ -88,6 +92,10 @@
       <button id="tema" class="boton tema" type="button" aria-label="Cambiar a modo oscuro" title="Cambiar a modo oscuro">🌙</button>
     </div>
     <p>Alerta de heladas para papa · chacras de 3,500 a 4,000 m · pronóstico a 3 km</p>
+    <dl class="tiempos">
+      <div><dt>Datos procesados</dt><dd id="procesado">—</dd></div>
+      <div><dt>Última actualización en este celular</dt><dd id="sincronizado">—</dd></div>
+    </dl>
   </header>
 
   <div id="estado" class="estado" role="status">

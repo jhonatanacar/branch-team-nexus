@@ -26,6 +26,9 @@ function nombreNoche(n) {
   return 'Noche del ' + fechaCorta(n.inicio);
 }
 const fmt = (t) => (t > 0 ? '+' : '') + t.toFixed(1).replace('-', '−') + ' °C';
+// instante (ms UTC) → "lunes 30/11 21:48" en hora de Lima
+const fechaHora = (ms) => { const t = new Date(ms - 5 * 3600e3); return `${DIAS[t.getUTCDay()]} ${t.getUTCDate()}/${t.getUTCMonth() + 1} ${String(t.getUTCHours()).padStart(2, '0')}:${String(t.getUTCMinutes()).padStart(2, '0')}`; };
+const hace = (ms) => { const h = (Date.now() - ms) / 3600e3; return h < 1 ? 'hace menos de 1 h' : h < 48 ? `hace ${Math.round(h)} h` : `hace ${Math.round(h / 24)} días`; };
 
 // --- datos: red primero; si no hay señal, lo último guardado
 async function cargar(forzar) {
@@ -38,6 +41,7 @@ async function cargar(forzar) {
     datos = await r.json();
     origen = r.headers.get('X-Nexus-Origen') === 'cache' ? 'guardado' : 'red';
     guardado('pronostico', JSON.stringify(datos));
+    if (origen === 'red') guardado('sincronizado', String(Date.now()));   // última vez que este celular bajó datos
   } catch (e) {
     const g = guardado('pronostico');
     datos = g ? JSON.parse(g) : null; origen = 'guardado';
@@ -52,15 +56,20 @@ function nochesVigentes() {
 function pintarEstado(vig) {
   const e = $('estado'), t = $('estado-txt');
   e.classList.remove('viejo');
+  // cabecera: cuándo procesó la central y cuándo se actualizó este celular
+  const sinc = Number(guardado('sincronizado')) || 0;
+  const proc = datos ? Date.parse(datos.generado_utc.replace('Z', ':00Z')) : 0;
+  $('procesado').textContent = proc ? `${fechaHora(proc)} (${hace(proc)})` : '—';
+  $('sincronizado').textContent = sinc ? `${fechaHora(sinc)} (${hace(sinc)})` : '—';
   if (!datos) { t.textContent = 'Sin pronóstico guardado.'; e.classList.add('viejo'); return; }
-  const horas = (Date.now() - Date.parse(datos.generado_utc.replace('Z', ':00Z'))) / 3600e3;
-  const hace = horas < 1 ? 'hace menos de 1 hora' : horas < 48 ? `hace ${Math.round(horas)} h` : `hace ${Math.round(horas / 24)} días`;
+  const horas = (Date.now() - proc) / 3600e3;
   const sinRed = origen === 'guardado' || !navigator.onLine;
   t.innerHTML = '';
-  const b = document.createElement('b'); b.textContent = sinRed ? 'Sin conexión · ' : '';
-  t.append(b, `Pronóstico de ${fechaCorta(datos.generado_lima)} ${datos.generado_lima.slice(11, 16)} (${hace}).`);
-  if (!vig.length) { t.append(' Ya venció: conéctate un momento para actualizar.'); e.classList.add('viejo'); }
-  else if (horas > 12) { t.append(' Cuando tengas señal, actualiza.'); e.classList.add('viejo'); }
+  const b = document.createElement('b'); b.textContent = sinRed ? 'Sin conexión' : 'Pronóstico al día';
+  t.append(b);
+  if (!vig.length) { t.append(' · Ya venció: conéctate un momento para actualizar.'); e.classList.add('viejo'); }
+  else if (horas > 12) { t.append(' · Tiene más de 12 h: cuando tengas señal, actualiza.'); e.classList.add('viejo'); }
+  else if (sinRed) t.append(' · usando el último guardado.');
 }
 
 function pintarPueblos() {
