@@ -8,9 +8,7 @@ on:
     # El cron de GitHub es "best effort": a veces llega tarde o se salta una hora. Por eso hay un segundo intento
     # 40 min después; correr dos veces es inofensivo (vuelve a generar y publicar el mismo pronóstico).
     - cron: "17 5,11,17,23 * * *"   # 00:17, 06:17, 12:17 y 18:17 Lima
-    - cron: "57 5,11,17,23 * * *"   # 00:57, 06:57, 12:57 y 18:57 Lima (respaldo)
-    - cron: "20,35 20 * * *"        # TEMPORAL (prueba 1 dic): 15:20 y 15:35 Lima; borrar después de validar
-  workflow_dispatch: {}              # botón "Run workflow" (o la API, p. ej. desde cron-job.org) para correrla a mano
+    - cron: "57 5,11,17,23 * * *"   # 00:57, 06:57, 12:57 y 18:57 Lima (respaldo)  workflow_dispatch: {}              # botón "Run workflow" (o la API, p. ej. desde cron-job.org) para correrla a mano
 
 permissions:
   contents: read
