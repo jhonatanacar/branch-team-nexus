@@ -2,7 +2,7 @@
 
 **Integrantes:** Keila Rocio Delgado, Jhonatan Adbbell Carhuamaca Tolentino
 **Producto:** se ejecuta en local, ver [README](README.md) (`streamlit run app/app_heladas.py`)
-**Video pitch:** [pendiente]
+**Video pitch:** <https://www.youtube.com/watch?v=xhBVzMl66EE>
 
 ---
 

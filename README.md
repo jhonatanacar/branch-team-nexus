@@ -7,7 +7,9 @@ El pronóstico global (GFS) tiene celdas de 27 km: mezcla valles de 3,000 m con 
 de las chacras. Nuestro modelo lo baja a **3 km** y la app responde una sola pregunta, a tiempo para el turno de agua:
 **¿riego esta tarde para proteger la papa de la helada de esta noche?**
 
-- **Producto:** se ejecuta en local (ver abajo) · **Video pitch:** [pendiente]
+- **App en línea (GitHub Pages):** <https://jhonatanacar.github.io/branch-team-nexus/>: ábrela en el celular,
+  instálala en la pantalla de inicio y sigue funcionando sin señal
+- **App en local:** Streamlit (ver abajo) · **Video pitch:** <https://www.youtube.com/watch?v=xhBVzMl66EE>
 - **Reporte:** [`REPORTE_PRODUCTO.md`](REPORTE_PRODUCTO.md) · **Cómo funciona la app:** [`docs/APP.md`](docs/APP.md)
 - **Kaggle:** score público **0.49916** (ensamble de CNN con ancla en el GFS, mismos pesos que usa la app)
 
@@ -22,7 +24,7 @@ Necesitas Python 3.10 o más reciente e internet (para el GFS de Open-Meteo). **
 los pesos, la normalización y el relieve están en `models/`.
 
 ```bash
-git clone <url-de-este-repo> && cd <carpeta>
+git clone https://github.com/jhonatanacar/branch-team-nexus.git && cd branch-team-nexus
 python -m venv .venv
 # Windows: .venv\Scripts\activate      ·      Linux/Mac: source .venv/bin/activate
 pip install -r requirements.txt
@@ -42,6 +44,8 @@ Versión sin interfaz (mapa PNG en `app/salidas/`): `python app/ejemplo_producto
 
 ## App del usuario final: se conecta una vez y funciona sin señal (`central/` + `web/`)
 
+**Abrirla:** <https://jhonatanacar.github.io/branch-team-nexus/>
+
 En las chacras altas la señal va y viene. Por eso el cálculo pesado no se hace en el celular:
 
 ```
@@ -56,8 +60,11 @@ GFS de Open-Meteo (8 días) → nuestro modelo (v4)    →    baja data/pronosti
 - **App** (`web/`): HTML + JS sin librerías (~30 KB). El *service worker* guarda la app y el último pronóstico.
   Muestra la decisión de esta noche, la comparación con el GFS solo, la curva de la noche, las 7 noches con su
   confianza (alta / media / baja), el mapa y el botón de WhatsApp.
-- **Publicación:** `.github/workflows/pronostico.yml` la publica en GitHub Pages (repo público + Settings → Pages →
-  Source: GitHub Actions).
+- **Publicación:** en <https://jhonatanacar.github.io/branch-team-nexus/>. `.github/workflows/pronostico.yml` corre
+  el modelo y publica en GitHub Pages; lo dispara [cron-job.org](https://cron-job.org/) cada 6 h (00:17, 06:17, 12:17
+  y 18:17 hora de Lima) o el botón *Run workflow*. `.github/workflows/publicar-web.yml` republica solo `web/` (sin
+  correr el modelo) cuando cambia la app, reutilizando el último pronóstico. Requisito: repo público + Settings →
+  Pages → Source: GitHub Actions.
 
 Probarla en local: `python central/generar.py` y luego `python -m http.server 8080 -d web` → <http://localhost:8080>.
 
@@ -94,7 +101,7 @@ El código del modelo está en `train/modelo.py`, y la app usa ese mismo archivo
 | `app/` | `app_heladas.py` (app Streamlit), `ejemplo_producto.py` (descarga del GFS + modelo), `gfs_forecast.py` |
 | `train/` | `modelo.py` (red, ancla, predicción), `pipeline.py` (entrenamiento completo), `exp.py` (pruebas), `kaggle/` (automatización) |
 | `models/` | Ensamble final: 5 configuraciones × 5 semillas (99 MB) + `stats.npz` + `config.json` |
-| `docs/` | `APP.md` (cómo funciona la app) |
+| `docs/` | `APP.md` (cómo funciona la app), `BITACORA.md` (decisiones y registro del trabajo) |
 | `central/` | `generar.py`: corre el modelo cada 6 h y escribe el pronóstico para la app web |
 | `web/` | App web instalable (PWA) que funciona sin señal |
 
