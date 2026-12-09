@@ -18,7 +18,10 @@ de las chacras. Nuestro modelo lo baja a **3 km** y la app responde una sola pre
 | GFS solo (27 km) | 3.45 °C |
 | **Nuestro modelo (3 km)** | **0.84 °C** |
 
-## Correr la app (5 minutos)
+## Correr la app en local (opcional, 5 minutos)
+
+**Solo si quieres correr la app Streamlit en tu computadora.** Para usar la app no hace falta: ábrela en
+<https://jhonatanacar.github.io/branch-team-nexus/>.
 
 Necesitas Python 3.10 o más reciente e internet (para el GFS de Open-Meteo). **No hace falta bajar la data de Kaggle**:
 los pesos, la normalización y el relieve están en `models/`.
@@ -31,7 +34,7 @@ pip install -r requirements.txt
 streamlit run app/app_heladas.py
 ```
 
-Se abre en <http://localhost:8501>. En la barra lateral:
+La app local se abre en <http://localhost:8501>. En la barra lateral:
 
 1. Elige el pueblo cercano a tu chacra (Huaraz, Carhuaz o Recuay).
 2. **Pronóstico de hoy** usa el GFS actual. **Fecha pasada (demo)** corre el mismo modelo sobre una noche histórica
