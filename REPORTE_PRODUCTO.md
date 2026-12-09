@@ -1,7 +1,8 @@
 # Reporte del producto · TEAM NEXUS
 
 **Integrantes:** Keila Rocio Delgado, Jhonatan Adbbell Carhuamaca Tolentino
-**Producto:** se ejecuta en local, ver [README](README.md) (`streamlit run app/app_heladas.py`)
+**Producto:** app en línea <https://jhonatanacar.github.io/branch-team-nexus/> (se instala en el celular y funciona
+sin señal) · versión local: ver [README](README.md) (`streamlit run app/app_heladas.py`)
 **Video pitch:** <https://www.youtube.com/watch?v=xhBVzMl66EE>
 
 ---
@@ -84,6 +85,8 @@ Regar de más cuesta poco; una helada no avisada puede quemar la campaña.
 - **Muestra por qué confiar.** Pone lado a lado nuestra mínima y la del GFS solo, y avisa cuando llevan a decisiones distintas.
   Ejemplo: el 3 de agosto de 2024, en Huaraz, el modelo dice −0.2 °C ("riega") y el GFS solo 4.9 °C ("no hace falta").
 - **Llega a la comunidad.** Un botón arma el mensaje para reenviarlo por WhatsApp al grupo del pueblo, sin cuentas ni API.
+- **Funciona sin señal.** La central corre el modelo cada 6 h y el celular guarda 7 noches (~60 KB): sin señal muestra
+  lo guardado y avanza de noche sola.
 - **Aguanta fallas.** Si Open-Meteo no responde, usa la última descarga guardada y lo avisa.
 
 ## 5. ¿Cómo usa el producto la salida de tu modelo?
